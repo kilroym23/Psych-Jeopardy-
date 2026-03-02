@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Psychiatry COMAT Jeopardy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #08082a;
+            --board: #060a52;
+            --card: #0a0e6e;
+            --card-hover: #1218a0;
+            --gold: #ffd700;
+            --gold-light: #ffe866;
+            --white: #ffffff;
+            --used: #03051a;
+            --used-text: #1a1f4e;
+            --correct: #2e7d32;
+            --wrong: #c62828;
+            --border: #000;
+            --daily-double: #ff6b00;
+            --daily-double-light: #ffb347;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Barlow', sans-serif;
+            background: radial-gradient(ellipse at top, #0d0f3a 0%, #08082a 70%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: var(--white);
+        }
+
+        /* ── HEADER ─────────────────────────────── */
+        .header {
+            text-align: center;
+            margin-bottom: 18px;
+            width: 100%;
+            max-width: 1250px;
+        }
+
+        .header h1 {
+            font-family: 'Anton', sans-serif;
+            font-size: 3.2rem;
+            color: var(--gold);
+            text-shadow: 0 0 30px rgba(255,215,0,0.5), 4px 4px 0 rgba(0,0,0,0.7);
+            letter-spacing: 4px;
+            line-height: 1;
+        }
+
+        .round-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--gold), #c8a200);
+            color: #000;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding: 4px 18px;
+            border-radius: 20px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 6px;
+        }
+
+        /* ── SCORE BAR ──────────────────────────── */
+        .score-bar {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .team-score {
+            background: linear-gradient(135deg, #0d1270, #060a52);
+            border: 2px solid var(--gold);
+            border-radius: 12px;
+            padding: 10px 22px;
+            text-align: center;
+            min-width: 150px;
+            position: relative;
+        }
+
+        .team-score .team-name {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 4px;
+        }
+
+        .team-score .amount {
+            font-family: 'Anton', sans-serif;
+            font-size: 1.8rem;
+            color: var(--white);
+            line-height: 1;
+        }
+
+        .score-btn-group {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            margin-top: 6px;
+        }
+
+        .score-btn {
+            background: none;
+            border: 1px solid rgba(255,215,0,0.4);
+            color: var(--gold);
+            font-size: 0.75rem;
+            padding: 2px 7px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .score-btn:hover { background: rgba(255,215,0,0.15); border-color: var(--gold); }
+
+        /* ── CONTROLS ───────────────────────────── */
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--gold), #c8a200);
+            color: #000;
+            border: none;
+            padding: 10px 22px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: 'Barlow Condensed', sans-serif;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: 0 4px 15px rgba(255,215,0,0.3);
+        }
+
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,215,0,0.45); }
+        .btn:active { transform: translateY(0); }
+        .btn.secondary {
+            background: linear-gradient(135deg, #1a1f70, var(--board));
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            box-shadow: none;
+        }
+        .btn.secondary:hover { background: linear-gradient(135deg, #252b90, #0d1580); box-shadow: 0 0 15px rgba(255,215,0,0.2); }
+
+        /* ── BOARD ──────────────────────────────── */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            max-width: 1250px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .category {
+            background: linear-gradient(135deg, #0d1270, var(--board));
+            color: var(--gold);
+            padding: 16px 10px;
+            text-align: center;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            border: 2px solid #1a2080;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            min-height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+
+        .clue-card {
+            background: linear-gradient(135deg, #1218a0, var(--card));
+            color: var(--gold);
+            padding: 28px 12px;
+            text-align: center;
+            font-family: 'Anton', sans-serif;
+            font-size: 2rem;
+            border: 2px solid #1a2080;
+            cursor: pointer;
+            transition: all 0.25s;
+            min-height: 110px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.07);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .clue-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+            transition: 0.4s;
+        }
+
+        .clue-card:hover:not(.used) {
+            background: linear-gradient(135deg, #1e28c0, var(--card-hover));
+            transform: scale(1.04);
+            box-shadow: 0 0 25px rgba(255,215,0,0.4), 0 6px 20px rgba(0,0,0,0.5);
+            border-color: var(--gold);
+        }
+
+        .clue-card:hover:not(.used)::before { left: 100%; }
+
+        .clue-card.used {
+            background: var(--used);
+            color: var(--used-text);
+            cursor: default;
+            border-color: #0a0d30;
+            box-shadow: none;
+            transform: none !important;
+        }
+
+        .clue-card.daily-double-card {
+            border-color: var(--daily-double);
+            box-shadow: 0 0 15px rgba(255,107,0,0.3), 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        /* ── MODAL ──────────────────────────────── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal-box {
+            background: linear-gradient(145deg, #0d1270, var(--board));
+            color: var(--white);
+            padding: 52px 56px;
+            border-radius: 14px;
+            max-width: 850px;
+            width: 100%;
+            text-align: center;
+            border: 3px solid var(--gold);
+            box-shadow: 0 0 60px rgba(255,215,0,0.2), 0 20px 60px rgba(0,0,0,0.7);
+            position: relative;
+        }
+
+        .modal-box.daily-double-mode {
+            border-color: var(--daily-double);
+            box-shadow: 0 0 60px rgba(255,107,0,0.4), 0 20px 60px rgba(0,0,0,0.7);
+        }
+
+        .dd-banner {
+            display: none;
+            font-family: 'Anton', sans-serif;
+            font-size: 3rem;
+            color: var(--daily-double);
+            text-shadow: 0 0 30px rgba(255,107,0,0.7), 4px 4px 0 rgba(0,0,0,0.5);
+            letter-spacing: 6px;
+            margin-bottom: 16px;
+            animation: ddPulse 0.6s ease-in-out 3;
+        }
+
+        .daily-double-mode .dd-banner { display: block; }
+
+        @keyframes ddPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+
+        .modal-value {
+            font-family: 'Anton', sans-serif;
+            font-size: 1.4rem;
+            color: var(--gold);
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .clue-text {
+            font-family: 'Barlow', sans-serif;
+            font-size: 1.6rem;
+            margin-bottom: 28px;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .answer-block {
+            display: none;
+            margin-bottom: 20px;
+        }
+
+        .answer-block.show { display: block; }
+
+        .answer-text {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 2rem;
+            color: var(--gold);
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .mnemonic-text {
+            font-family: 'Barlow', sans-serif;
+            font-size: 0.95rem;
+            color: #a8d8ff;
+            font-style: italic;
+            background: rgba(0,0,0,0.3);
+            padding: 8px 16px;
+            border-radius: 8px;
+            border-left: 3px solid #a8d8ff;
+            margin-top: 8px;
+            display: inline-block;
+        }
+
+        .instruction {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            margin-top: 10px;
+        }
+
+        .modal-btns {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* ── FINAL JEOPARDY ────────────────────── */
+        #finalSection {
+            display: none;
+            max-width: 850px;
+            width: 100%;
+            text-align: center;
+        }
+
+        #finalSection.active { display: block; }
+
+        .final-header {
+            background: linear-gradient(135deg, #1a0060, #060a52);
+            border: 3px solid var(--gold);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 40px rgba(255,215,0,0.15);
+        }
+
+        .final-title {
+            font-family: 'Anton', sans-serif;
+            font-size: 3rem;
+            color: var(--gold);
+            text-shadow: 0 0 20px rgba(255,215,0,0.5);
+            letter-spacing: 5px;
+            margin-bottom: 8px;
+        }
+
+        .final-category-display {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--white);
+        }
+
+        .wager-section { margin: 20px 0; }
+
+        .wager-input {
+            padding: 12px 20px;
+            font-size: 1.4rem;
+            font-family: 'Anton', sans-serif;
+            width: 240px;
+            border: 3px solid var(--gold);
+            background: #0d1270;
+            color: var(--gold);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .wager-input::placeholder { color: rgba(255,215,0,0.3); }
+
+        /* ── DAILY DOUBLE OVERLAY ──────────────── */
+        .dd-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.97);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .dd-overlay.active { display: flex; }
+
+        .dd-text {
+            font-family: 'Anton', sans-serif;
+            font-size: 5rem;
+            color: var(--daily-double);
+            text-shadow: 0 0 50px rgba(255,107,0,0.8), 6px 6px 0 rgba(0,0,0,0.5);
+            letter-spacing: 10px;
+            animation: ddEntrance 0.5s cubic-bezier(0.34,1.56,0.64,1);
+        }
+
+        @keyframes ddEntrance {
+            from { transform: scale(0.2) rotate(-5deg); opacity: 0; }
+            to { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .dd-stars {
+            font-size: 2rem;
+            animation: starsSpin 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes starsSpin {
+            from { letter-spacing: 10px; }
+            to { letter-spacing: 30px; }
+        }
+
+        .dd-wager-box {
+            background: linear-gradient(135deg, #1a0060, #060a52);
+            border: 3px solid var(--daily-double);
+            border-radius: 14px;
+            padding: 30px 40px;
+            text-align: center;
+        }
+
+        .dd-wager-box label {
+            display: block;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 1.2rem;
+            color: var(--daily-double-light);
+            letter-spacing: 2px;
+            margin-bottom: 14px;
+        }
+
+        .dd-wager-input {
+            padding: 12px 20px;
+            font-size: 1.6rem;
+            font-family: 'Anton', sans-serif;
+            width: 220px;
+            border: 3px solid var(--daily-double);
+            background: #0a0428;
+            color: var(--daily-double-light);
+            border-radius: 8px;
+            text-align: center;
+            display: block;
+            margin: 0 auto 16px;
+        }
+
+        /* ── SETUP SCREEN ───────────────────────── */
+        #setupScreen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse at top, #0d0f3a 0%, #08082a 70%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 30px;
+        }
+
+        #setupScreen h2 {
+            font-family: 'Anton', sans-serif;
+            font-size: 2.4rem;
+            color: var(--gold);
+            letter-spacing: 4px;
+            margin-bottom: 6px;
+            text-shadow: 0 0 20px rgba(255,215,0,0.4);
+        }
+
+        #setupScreen p {
+            color: rgba(255,255,255,0.5);
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            margin-bottom: 30px;
+        }
+
+        .setup-box {
+            background: linear-gradient(145deg, #0d1270, #060a52);
+            border: 2px solid var(--gold);
+            border-radius: 14px;
+            padding: 36px 44px;
+            width: 100%;
+            max-width: 520px;
+            box-shadow: 0 0 50px rgba(255,215,0,0.1);
+        }
+
+        .setup-label {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 12px;
+        }
+
+        .team-count-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 26px;
+        }
+
+        .tc-btn {
+            flex: 1;
+            padding: 14px;
+            background: #0a0e6e;
+            border: 2px solid #1a2080;
+            border-radius: 8px;
+            color: rgba(255,255,255,0.5);
+            font-family: 'Anton', sans-serif;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tc-btn:hover { border-color: var(--gold); color: var(--gold); }
+        .tc-btn.selected {
+            background: linear-gradient(135deg, #1218a0, #0a0e6e);
+            border-color: var(--gold);
+            color: var(--gold);
+            box-shadow: 0 0 15px rgba(255,215,0,0.2);
+        }
+
+        .team-name-fields {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        .team-name-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .team-name-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .team-name-input {
+            flex: 1;
+            padding: 10px 16px;
+            background: #0a0428;
+            border: 2px solid #1a2080;
+            border-radius: 6px;
+            color: var(--white);
+            font-family: 'Barlow', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .team-name-input:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .team-name-input::placeholder { color: rgba(255,255,255,0.25); }
+
+        /* ── RESPONSIVE ─────────────────────────── */
+        @media (max-width: 900px) {
+            .board { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+            .clue-card { font-size: 1.4rem; padding: 16px 6px; min-height: 80px; }
+            .category { font-size: 0.8rem; padding: 10px 6px; min-height: 70px; }
+            .modal-box { padding: 36px 28px; }
+            .clue-text { font-size: 1.3rem; }
+        }
+
+        /* ── CONFETTI ───────────────────────────── */
+        .confetti-piece {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            animation: confettiFall linear forwards;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── SETUP SCREEN ──────────────────── -->
+<div id="setupScreen">
+    <h2>⚕ PSYCH JEOPARDY</h2>
+    <p>CONFIGURE YOUR GAME BEFORE STARTING</p>
+    <div class="setup-box">
+        <div class="setup-label">Number of Teams</div>
+        <div class="team-count-row">
+            <button class="tc-btn" onclick="setTeamCount(1)">1</button>
+            <button class="tc-btn" onclick="setTeamCount(2)">2</button>
+            <button class="tc-btn selected" onclick="setTeamCount(3)">3</button>
+            <button class="tc-btn" onclick="setTeamCount(4)">4</button>
+        </div>
+        <div class="setup-label">Team Names <span style="font-weight:400;color:rgba(255,255,255,0.3);font-size:0.75rem;">(optional)</span></div>
+        <div class="team-name-fields" id="teamNameFields"></div>
+        <button class="btn" style="width:100%;padding:14px;font-size:1.1rem;" onclick="startGame()">START GAME →</button>
+    </div>
+</div>
+
+<!-- ── HEADER ───────────────────────── -->
+<div class="header">
+    <h1>⚕ PSYCHIATRY JEOPARDY ⚕</h1>
+    <div class="round-badge" id="roundLabel">Single Jeopardy</div>
+</div>
+
+<!-- ── SCORE BAR ─────────────────────── -->
+<div class="score-bar" id="scoreBar"></div>
+
+<!-- ── CONTROLS ──────────────────────── -->
+<div class="controls">
+    <button class="btn" id="toDoubleBtn" onclick="switchDouble()">Double Jeopardy →</button>
+    <button class="btn" id="toFinalBtn" onclick="switchFinal()" style="display:none;">Final Jeopardy →</button>
+    <button class="btn secondary" onclick="backToSetup()">↺ New Game</button>
+</div>
+
+<!-- ── GAME BOARD ────────────────────── -->
+<div class="board" id="board"></div>
+
+<!-- ── FINAL JEOPARDY SECTION ────────── -->
+<div id="finalSection">
+    <div class="final-header">
+        <div class="final-title">FINAL JEOPARDY</div>
+        <div class="final-category-display" id="finalCatDisplay"></div>
+    </div>
+    <div class="wager-section">
+        <p style="margin-bottom:12px; font-family:'Barlow Condensed'; letter-spacing:1px; color:rgba(255,255,255,0.6);">ALL TEAMS — ENTER YOUR WAGER</p>
+        <input type="number" class="wager-input" id="finalWager" placeholder="$0" min="0">
+        <br><br>
+        <button class="btn" onclick="showFinalClue()">Show Final Clue</button>
+    </div>
+</div>
+
+<!-- ── CLUE MODAL ─────────────────────── -->
+<div class="modal-overlay" id="clueModal">
+    <div class="modal-box" id="modalBox">
+        <div class="dd-banner">★ DAILY DOUBLE ★</div>
+        <div class="modal-value" id="modalValue"></div>
+        <div class="clue-text" id="modalClue"></div>
+        <div class="answer-block" id="answerBlock">
+            <div class="answer-text" id="modalAnswer"></div>
+            <div class="mnemonic-text" id="modalMnemonic" style="display:none;"></div>
+        </div>
+        <div class="instruction" id="modalInstruction">Click anywhere to reveal the answer</div>
+        <div class="modal-btns" id="modalBtns" style="display:none;">
+            <button class="btn" id="closeModalBtn" onclick="closeModal()">Back to Board</button>
+        </div>
+    </div>
+</div>
+
+<!-- ── DAILY DOUBLE OVERLAY ───────────── -->
+<div class="dd-overlay" id="ddOverlay">
+    <div class="dd-stars">★ ★ ★</div>
+    <div class="dd-text">DAILY DOUBLE</div>
+    <div class="dd-stars">★ ★ ★</div>
+    <div class="dd-wager-box">
+        <label>ENTER YOUR WAGER</label>
+        <input type="number" class="dd-wager-input" id="ddWager" placeholder="$0" min="0">
+        <button class="btn" onclick="confirmDDWager()">Reveal Clue</button>
+    </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════
+   GAME DATA
+   ════════════════════════════════════════════ */
+
+// DAILY DOUBLE positions: [catIndex, rowIndex] — zero-based
+// Single: cat 2 row 3; Double: cat 0 row 4 and cat 3 row 2
+const DD_SINGLE = [[2, 3]];
+const DD_DOUBLE = [[0, 4], [3, 2]];
+
+const SINGLE = {
+    categories: [
+        "Diagnosis & Criteria",
+        "Psychopharm & Meds",
+        "Defense Mechanisms & Therapy",
+        "Sleep & Neuro-Psych",
+        "Personality Disorders"
+    ],
+    clues: [
+        // Diagnosis & Criteria
+        [
+            { v:200,  q:"This disorder requires ≥5 of 9 SIGECAPS symptoms for ≥2 weeks and causes socio-occupational impairment.",
+              a:"What is Major Depressive Disorder (MDD)?",
+              m:"Mnemonic — SIGECAPS: Sleep, Interest, Guilt, Energy, Concentration, Appetite, Psychomotor, Suicidality" },
+            { v:400,  q:"Bipolar II requires at least one episode of this — which lasts ≥4 days, does NOT cause hospitalization or psychosis, and has observable change in functioning.",
+              a:"What is a hypomanic episode?",
+              m:"Key: Mania = hospitalized + psychosis OK; Hypomania = neither" },
+            { v:600,  q:"≥2 years of fluctuating low and mildly elevated mood that never meets full criteria for MDD or hypomania.",
+              a:"What is cyclothymic disorder?",
+              m:"Cyclo = cycling; ≥2 years required; think 'lite bipolar'" },
+            { v:800,  q:"This disorder is defined by one fixed, non-bizarre delusion for ≥1 month with otherwise normal behavior and no other psychotic symptoms.",
+              a:"What is delusional disorder?",
+              m:"Non-bizarre = plausible (e.g., coworkers stealing); Bizarre = aliens/demons → schizophrenia" },
+            { v:1000, q:"Psychosis for >6 months + ≥2 of: hallucinations, delusions, disorganized speech, disorganized behavior, negative symptoms + socio-occupational impairment.",
+              a:"What is schizophrenia?",
+              m:"Duration drill: <1 mo = Brief Psychotic; 1–6 mo = Schizophreniform; >6 mo = Schizophrenia" }
+        ],
+        // Psychopharm & Meds
+        [
+            { v:200,  q:"First-line medication for GAD and social phobia. Can cause anorgasmia and may take 4–6 weeks for full effect.",
+              a:"What are SSRIs?",
+              m:"SSRIs are also used in OCD, PTSD, panic disorder, eating disorders, and premature ejaculation" },
+            { v:400,  q:"This mood stabilizer causes nephrogenic DI, hypothyroidism, tremor, and Ebstein anomaly in pregnancy.",
+              a:"What is lithium?",
+              m:"Lithium levels: tremor first → then neuro toxicity → seizures. Check TSH and renal function regularly!" },
+            { v:600,  q:"This antidepressant lowers the seizure threshold, is contraindicated in eating disorders, and is also used for smoking cessation by blocking nicotinic receptors.",
+              a:"What is bupropion?",
+              m:"Bupropion = D + NE reuptake inhibitor. No sexual side effects unlike SSRIs." },
+            { v:800,  q:"This anti-epileptic used in bipolar causes neural tube defects, thrombocytopenia, alopecia, tremor, and hepatotoxicity. Avoid in pregnancy.",
+              a:"What is valproic acid (valproate)?",
+              m:"Val-pro: think Hepatotoxicity + tremor + alopecia + Neural tube defects (NTDs)" },
+            { v:1000, q:"This ONLY atypical antipsychotic is indicated for treatment-resistant schizophrenia but requires mandatory CBC monitoring due to risk of agranulocytosis.",
+              a:"What is clozapine?",
+              m:"Old Closets Quietly Whisper (Risper) from A to Z = Olanzapine, Clozapine, Quetiapine, Risperidone, Aripiprazole, Ziprasidone" }
+        ],
+        // Defense Mechanisms & Therapy
+        [
+            { v:200,  q:"Channeling an unacceptable impulse into a socially acceptable activity — for example, redirecting aggression into competitive sports.",
+              a:"What is sublimation?",
+              m:"Sublimation = the MATURE redirect. Think 'sublime' — turning something ugly into art." },
+            { v:400,  q:"This therapy is first-line for borderline personality disorder. It incorporates CBT, mindfulness, group therapy, and emotional regulation skills.",
+              a:"What is Dialectical Behavioral Therapy (DBT)?",
+              m:"DBT = Borderline. CBT = OCD, depression, eating disorders, PTSD, adjustment disorder" },
+            { v:600,  q:"Viewing another person as entirely good or entirely bad with no middle ground. Classic defense mechanism seen in borderline personality disorder.",
+              a:"What is splitting?",
+              m:"Splitting → BPD. Projection → Paranoid PD. Reaction formation = turning impulse into opposite" },
+            { v:800,  q:"[DAILY DOUBLE] Electroconvulsive therapy is indicated for these 5 specific scenarios: catatonia, refusal to eat/drink, imminent suicidality, treatment-resistant depression, and this condition.",
+              a:"What is severe depression in pregnancy?",
+              m:"ECT is safe in pregnancy! Also used for psychotic features or severe mania in bipolar" },
+            { v:1000, q:"Patient presents with arm paralysis after losing his job. He shows 'la belle indifférence.' Neurological workup is negative. What is the mechanism?",
+              a:"What is conversion disorder (functional neurological symptom disorder)?",
+              m:"Key: neurologic symptoms + no anatomical explanation + follows stressor = conversion. Symptom is unintentional (unlike malingering)" }
+        ],
+        // Sleep & Neuro-Psych
+        [
+            { v:200,  q:"This sleep stage is characterized by delta waves, is the deepest stage, and is where sleepwalking and sleep terror disorder occur.",
+              a:"What is N3 (Stage 3, slow-wave) sleep?",
+              m:"Delta = Deepest = N3. REM = beta waves + atonia + vivid dreams + memory consolidation" },
+            { v:400,  q:"This sleep disorder involves deficiency of orexin (hypocretin) and presents with excessive daytime sleepiness, cataplexy, sleep paralysis, and hypnagogic hallucinations.",
+              a:"What is narcolepsy?",
+              m:"Narcolepsy → decreased REM latency (falls into REM fast). Diagnosed with polysomnography." },
+            { v:600,  q:"Drug toxicity triad: hyperthermia, neuromuscular hyperactivity (tremor, myoclonus, hyperreflexia), and autonomic instability after combining an MAOI with an SSRI.",
+              a:"What is serotonin syndrome?",
+              m:"Tx: Cyproheptadine (serotonin antagonist). Diagnose with urinary 5-HIAA. Differentiate from NMS: NMS has lead-pipe rigidity and follows antipsychotic initiation" },
+            { v:800,  q:"This Parkinson-plus syndrome presents as 'wet, wobbly, wacky' PLUS Parkinsonism, with CT showing dilated lateral ventricles. Urinary incontinence mechanism = failure to inhibit voiding reflex.",
+              a:"What is normal pressure hydrocephalus (NPH)?",
+              m:"NPH triad: Ataxia + Urinary incontinence + Dementia. 'Wet wobbly wacky' = WWW" },
+            { v:1000, q:"Fever >103°F + severe lead-pipe muscle rigidity + altered mental status + elevated CK after starting a dopamine antagonist. Treatment closes the ryanodine channel.",
+              a:"What is neuroleptic malignant syndrome (NMS)? Treated with dantrolene.",
+              m:"NMS vs Serotonin syndrome: NMS = rigidity + fever after antipsychotics; SS = clonus + hyperreflexia + hyperthermia after serotonergic drugs" }
+        ],
+        // Personality Disorders
+        [
+            { v:200,  q:"Cluster A personality disorder — this person is a loner who PREFERS solitude (ego-syntonic), often works jobs with minimal social contact, and is unemotional.",
+              a:"What is schizoid personality disorder?",
+              m:"Schizoid = alone AND fine with it. Avoidant = wants connection but fears rejection (ego-dystonic)" },
+            { v:400,  q:"Cluster B personality disorder — inflated self-importance, lack of empathy, and need for admiration. Typical USMLE vignette: patient berates staff for a late appointment.",
+              a:"What is narcissistic personality disorder?",
+              m:"Cluster B = Bad/Dramatic: Borderline, Histrionic, Narcissistic, Antisocial → 'Bad Habits Never Age'" },
+            { v:600,  q:"This Cluster C disorder is ego-syntonic and features perfectionism, rigidity, preoccupation with orderliness, and control — causing socio-occupational dysfunction.",
+              a:"What is obsessive-compulsive personality disorder (OCPD)?",
+              m:"OCD = ego-DYStonic (patient dislikes it). OCPD = ego-SYNtonic (patient thinks they're right)" },
+            { v:800,  q:"This disorder requires violating others' rights as an adult (≥18) PLUS evidence of conduct disorder before age 15. It is defined by persistent law-breaking.",
+              a:"What is antisocial personality disorder (ASPD)?",
+              m:"Conduct disorder (< 18) → Antisocial PD (≥ 18). 'Anti-social' = law-breaking, NOT being introverted!" },
+            { v:1000, q:"This personality disorder features unstable relationships, chronic emptiness, parasuicidal behavior (e.g., wrist-cutting), splitting, abandonment fears, and impulsivity. First-line tx is DBT.",
+              a:"What is borderline personality disorder (BPD)?",
+              m:"BPD defense mechanism = splitting. Tx = DBT. Parasuicidal ≠ true suicidal intent" }
+        ]
+    ]
+};
+
+const DOUBLE = {
+    categories: [
+        "Psychotic Disorders",
+        "Anxiety & Stress",
+        "Neurocognitive & Substance",
+        "Psychopharm Deep Dive",
+        "Child & Developmental Psych"
+    ],
+    clues: [
+        // Psychotic Disorders
+        [
+            { v:400,  q:"At least 2 weeks of psychosis WITHOUT a mood episode, PLUS periods of simultaneous psychosis and mood disturbance (depression or mania). The psychosis is the baseline.",
+              a:"What is schizoaffective disorder?",
+              m:"MDD with psychotic features ≠ Schizoaffective: in MDD+psychosis, psychosis ONLY occurs during depressive episodes" },
+            { v:800,  q:"Patient hears voices telling him he is worthless. The same voices have been present for 9 months without a mood disorder. He cannot maintain his job.",
+              a:"What is schizophrenia?",
+              m:"Auditory hallucinations = hallmark of psychotic disorders. Visual hallucinations = think drug use, delirium, Lewy body dementia" },
+            { v:1200, q:"This symptom of schizophrenia — flattened affect, anhedonia, alogia, avolition — is particularly resistant to treatment and accounts for most functional impairment.",
+              a:"What are negative symptoms of schizophrenia?",
+              m:"Positive symptoms: hallucinations, delusions (treat with antipsychotics). Negative symptoms: 4 A's — Affect flat, Alogia, Avolition, Anhedonia" },
+            { v:1600, q:"This antipsychotic is preferred for schizophrenia patients with poor medication compliance because it is administered as a long-acting injectable.",
+              a:"What is haloperidol decanoate?",
+              m:"Typical antipsychotics are still used for violent delirium, Tourette syndrome, and poor compliance despite atypicals being first-line" },
+            { v:2000, q:"Brain imaging in schizophrenia most commonly shows this finding, associated with increased dopamine levels in the mesolimbic pathway.",
+              a:"What is lateral ventricular enlargement (and decreased cortical volume)?",
+              m:"Mesolimbic ↑DA = delusions/hallucinations. Nigrostriatal blockade = EPS. Tuberoinfundibular blockade = hyperprolactinemia → sexual dysfunction, gynecomastia" }
+        ],
+        // Anxiety & Stress
+        [
+            { v:400,  q:"≥6 months of excessive worry about multiple life areas with restlessness, fatigue, and difficulty concentrating. First-line treatment: CBT and SSRIs.",
+              a:"What is generalized anxiety disorder (GAD)?",
+              m:"GAD = multiple worries. Adjustment disorder = ONE specific stressor within 3 months. Panic disorder = recurrent unexpected attacks" },
+            { v:800,  q:"Trauma exposure + symptoms lasting 3 days to <1 month: re-experiencing, avoidance, dissociation, and arousal. Management includes trauma-focused CBT.",
+              a:"What is acute stress disorder?",
+              m:"Acute stress disorder <1 month → PTSD ≥1 month. Both treated with CBT + SSRIs. Prazosin for PTSD nightmares." },
+            { v:1200, q:"This phobia-associated treatment is first-line for most specific phobias and social anxiety. Benzodiazepines may be used acutely but are NOT first-line for long-term.",
+              a:"What is cognitive-behavioral therapy (CBT) with exposure/response prevention?",
+              m:"Social phobia → propranolol (beta-blocker) or CBT. If patient has asthma, use benzo instead of propranolol. Specific phobia → CBT + benzo acutely" },
+            { v:1600, q:"[DAILY DOUBLE] Recurrent unexpected panic attacks + ≥1 month of worry about future attacks. First-line maintenance: SSRIs/SNRIs. For acute attacks: benzodiazepines.",
+              a:"What is panic disorder?",
+              m:"Panic attack ≠ Panic disorder. Panic disorder = recurrent + persistent worry. MVP is a common red herring — almost always benign!" },
+            { v:2000, q:"Patient develops hyperventilation, feels detached, and has chest pain 90 minutes after watching a violent movie. He has a mid-systolic click on exam. Best diagnosis?",
+              a:"What is panic attack (not MVP)?",
+              m:"Hyperventilation → ↓CO2 → cerebral vasoconstriction → syncope. MVP is a common USMLE trap answer" }
+        ],
+        // Neurocognitive & Substance
+        [
+            { v:400,  q:"Visual hallucinations + Parkinsonism + fluctuating cognition. This patient is highly sensitive to antipsychotics — avoid haloperidol and use low-potency agents.",
+              a:"What is Lewy body dementia?",
+              m:"Lewy bodies = alpha-synuclein deposits. Avoid high-potency antipsychotics! Use quetiapine if needed." },
+            { v:800,  q:"Thiamine deficiency causes ACOW — ataxia, confusion, ophthalmoplegia — progressing to confabulation and retrograde amnesia if untreated.",
+              a:"What is Wernicke-Korsakoff syndrome?",
+              m:"A COW = Ataxia, Confusion, Ophthalmoplegia, Wernicke. Add confabulation → Korsakoff. Give thiamine BEFORE glucose in alcoholics!" },
+            { v:1200, q:"Opioid intoxication: respiratory depression, miosis, constipation. This is the reversal agent for acute overdose. A different agent reduces cravings for alcohol dependence.",
+              a:"What is naloxone (reversal) and naltrexone (craving reduction)?",
+              m:"Naloxone = reverse opioid OD. Naltrexone = reduce cravings (alcohol OR opioids). Methadone = MAT (maintenance). Suboxone = buprenorphine + naloxone" },
+            { v:1600, q:"Patient found in school bathroom, unresponsive, with normal vitals and normal pupils. No signs of stimulant or opioid use. Most likely substance?",
+              a:"What is butane (inhalant)?",
+              m:"Inhalant key: normal pupils + normal vitals + cognitive depression. Glue → ataxia. Paint → gold around mouth. Butane → normal exam" },
+            { v:2000, q:"Rapidly progressive dementia + myoclonus + cerebellar signs in an otherwise healthy adult. CSF shows 14-3-3 protein. Fatal within 12 months.",
+              a:"What is Creutzfeldt-Jakob disease (prion disease)?",
+              m:"CJD = prion disease = spongiform degeneration. No treatment. MRI shows cortical ribboning + hockey stick sign (caudate/putamen)" }
+        ],
+        // Psychopharm Deep Dive
+        [
+            { v:400,  q:"'Rule of 4s' — this extrapyramidal side effect occurs within 4 hours of starting an antipsychotic: torticollis, oculogyric crisis, muscle rigidity WITHOUT fever.",
+              a:"What is acute dystonia?",
+              m:"Rule of 4s: Dystonia (4 hrs) → Akathisia (4 days) → Parkinsonism (4 weeks) → Tardive dyskinesia (4 months)" },
+            { v:800,  q:"This EPS side effect presents as subjective restlessness and inability to sit still. Treatment is propranolol (beta-blocker).",
+              a:"What is akathisia?",
+              m:"Akathisia = can't stay still. Tx = propranolol OR benzo. NOT anticholinergics (that's for acute dystonia)" },
+            { v:1200, q:"This EPS side effect occurs after ≥6 months of antipsychotic use. It causes orofacial dyskinesia (tongue protrusion, lip smacking). Mechanism = D2 receptor supersensitivity.",
+              a:"What is tardive dyskinesia (TD)?",
+              m:"TD Tx: Switch to atypical (quetiapine/clozapine) or use valbenazine/deutetrabenazine. Stopping typical + starting atypical reduces risk even if no TD yet" },
+            { v:1600, q:"The second-generation antipsychotic most associated with gynecomastia and prolactin levels >100 ng/mL due to strong D2 blockade in the tuberoinfundibular pathway.",
+              a:"What is risperidone?",
+              m:"Tuberoinfundibular pathway: DA normally inhibits prolactin. Block it → hyperprolactinemia → amenorrhea, galactorrhea, gynecomastia, sexual dysfunction" },
+            { v:2000, q:"Second-generation antipsychotic that INCREASES appetite, can worsen metabolic syndrome, but is used for Parkinson disease psychosis and is safer in Lewy body dementia than haloperidol.",
+              a:"What is quetiapine?",
+              m:"Clozapine & Olanzapine = highest metabolic risk. Ziprasidone & Aripiprazole = lower metabolic risk (better for high-BMI patients)" }
+        ],
+        // Child & Developmental Psych
+        [
+            { v:400,  q:"Normal developmental milestone: parallel play occurs at this age. Cooperative/group play begins at age 3–4. Imaginary friends are normal from ages 4–6.",
+              a:"What is age 2–3 years (for parallel play)?",
+              m:"Milestones: Social smile (2-3 mo) → Stranger anxiety (6-9 mo) → Separation anxiety (9-14 mo) → Parallel play (2-3 yr) → Cooperative play (3-4 yr)" },
+            { v:800,  q:"10-year-old boy develops a new tic (eye-blinking) 2 weeks after a strep throat infection. The diagnostic test to confirm etiology is this.",
+              a:"What is anti-streptolysin O (ASO) titers? This confirms PANDAS.",
+              m:"PANDAS = Pediatric Autoimmune Neuropsychiatric Disorder Associated with Strep. Causes tics, OCD, or ADHD after Group A Strep" },
+            { v:1200, q:"7-year-old girl with disruptive behavior at school AND home: can't sit still, not listening when spoken to. First-line pharmacotherapy.",
+              a:"What is methylphenidate (Ritalin)? For ADHD.",
+              m:"ADHD: symptoms must be in ≥2 settings. Tx: stimulants first (methylphenidate). Non-stimulant 2nd line: atomoxetine. CBT + family therapy also important" },
+            { v:1600, q:"DAILY DOUBLE — 16-year-old boy is caught stealing at school, has been suspended for fighting, and was arrested for vandalism. He is under 18. Diagnosis?",
+              a:"What is conduct disorder?",
+              m:"Conduct disorder (< 18) → Antisocial PD (≥ 18). ODD = argumentative but NO law-breaking. Conduct = pattern of law-breaking." },
+            { v:2000, q:"Nocturnal enuresis is normal until age 5. If persistent, management in order is: behavioral counseling → star chart (positive reinforcement) → this device.",
+              a:"What is a bedwetting alarm (enuresis alarm)?",
+              m:"NEVER recommend imipramine, desmopressin, or water deprivation — all wrong on USMLE. Follow the order: behavior → star chart → alarm" }
+        ]
+    ]
+};
+
+const FINAL = {
+    category: "Somatic & Factitious Disorders",
+    clue: "This table distinguishes three conditions by symptom intentionality and motive: (1) Factitious disorder: intentional symptoms, unconscious motive (primary gain — sick role). (2) This disorder: BOTH symptom production AND motive are intentional, aimed at secondary gain (e.g., narcotics, disability). (3) Conversion disorder: unintentional symptoms, no specific motive. Name the middle condition.",
+    answer: "What is malingering?",
+    mnemonic: "Memory trick: Factitious = 'Faking for Feelings' (primary gain). Malingering = 'Money Motivated' (secondary gain). Conversion = completely subconscious."
+};
+
+/* ════════════════════════════════════════════
+   GAME STATE
+   ════════════════════════════════════════════ */
+
+let currentRound = 'single';
+let modalPhase = 'clue';
+let currentDDValue = 0;
+let pendingCard = null;
+let pendingClue = null;
+
+let numTeams = 3;
+let teamNames = ['Team 1', 'Team 2', 'Team 3'];
+let teamScores = [0, 0, 0];
+let currentDDSlots = DD_SINGLE;
+
+const TEAM_COLORS = ['#ffd700', '#4fc3f7', '#ef9a9a', '#a5d6a7'];
+
+/* ════════════════════════════════════════════
+   SETUP SCREEN
+   ════════════════════════════════════════════ */
+
+function setTeamCount(n) {
+    numTeams = n;
+    document.querySelectorAll('.tc-btn').forEach((btn, i) => {
+        btn.classList.toggle('selected', i + 1 === n);
+    });
+    renderNameFields();
+}
+
+function renderNameFields() {
+    const container = document.getElementById('teamNameFields');
+    // preserve existing values
+    const existing = Array.from(container.querySelectorAll('.team-name-input')).map(i => i.value);
+    container.innerHTML = '';
+    for (let i = 0; i < numTeams; i++) {
+        const row = document.createElement('div');
+        row.className = 'team-name-row';
+        const dot = document.createElement('div');
+        dot.className = 'team-name-dot';
+        dot.style.background = TEAM_COLORS[i];
+        const input = document.createElement('input');
+        input.className = 'team-name-input';
+        input.type = 'text';
+        input.placeholder = `Team ${i + 1}`;
+        input.maxLength = 18;
+        input.value = existing[i] || '';
+        row.appendChild(dot);
+        row.appendChild(input);
+        container.appendChild(row);
+    }
+}
+
+function startGame() {
+    const inputs = document.querySelectorAll('.team-name-input');
+    teamNames = Array.from(inputs).map((inp, i) => inp.value.trim() || `Team ${i + 1}`);
+    teamScores = Array(numTeams).fill(0);
+    document.getElementById('setupScreen').style.display = 'none';
+    buildScoreBar();
+    buildBoard(SINGLE, DD_SINGLE);
+}
+
+/* ════════════════════════════════════════════
+   SCORE BAR (dynamic)
+   ════════════════════════════════════════════ */
+
+function buildScoreBar() {
+    const bar = document.getElementById('scoreBar');
+    bar.innerHTML = '';
+    for (let i = 0; i < numTeams; i++) {
+        const card = document.createElement('div');
+        card.className = 'team-score';
+        card.style.borderColor = TEAM_COLORS[i];
+        card.innerHTML = `
+            <div class="team-name" style="color:${TEAM_COLORS[i]}">${teamNames[i]}</div>
+            <div class="amount">$<span id="t${i}amount">0</span></div>
+            <div class="score-btn-group" id="t${i}btns"></div>
+        `;
+        bar.appendChild(card);
+    }
+    buildScoreBtns();
+}
+
+/* ════════════════════════════════════════════
+   AUDIO — generated tones via Web Audio API
+   ════════════════════════════════════════════ */
+
+function playDailyDouble() {
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [
+            { freq: 440, start: 0,    dur: 0.15 },
+            { freq: 554, start: 0.15, dur: 0.15 },
+            { freq: 659, start: 0.3,  dur: 0.15 },
+            { freq: 880, start: 0.45, dur: 0.45 },
+        ];
+        notes.forEach(({ freq, start, dur }) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.value = freq;
+            osc.type = 'sine';
+            gain.gain.setValueAtTime(0, ctx.currentTime + start);
+            gain.gain.linearRampToValueAtTime(0.5, ctx.currentTime + start + 0.02);
+            gain.gain.linearRampToValueAtTime(0, ctx.currentTime + start + dur);
+            osc.start(ctx.currentTime + start);
+            osc.stop(ctx.currentTime + start + dur + 0.05);
+        });
+    } catch(e) {}
+}
+
+function playReveal() {
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.1);
+        osc.type = 'sine';
+        gain.gain.setValueAtTime(0.4, ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.2);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.3);
+    } catch(e) {}
+}
+
+/* ════════════════════════════════════════════
+   SCORE BUTTONS
+   ════════════════════════════════════════════ */
+
+function buildScoreBtns() {
+    for (let i = 0; i < numTeams; i++) {
+        const el = document.getElementById(`t${i}btns`);
+        if (!el) continue;
+        el.innerHTML = '';
+        const data = currentRound === 'single' ? SINGLE : DOUBLE;
+        const values = [...new Set(data.clues[0].map(c => c.v))];
+        values.forEach(v => {
+            [v, -v].forEach(val => {
+                const b = document.createElement('button');
+                b.className = 'score-btn';
+                b.textContent = val > 0 ? `+${val}` : `${val}`;
+                b.onclick = () => addScore(i, val);
+                el.appendChild(b);
+            });
+        });
+    }
+}
+
+function addScore(teamIdx, amount) {
+    teamScores[teamIdx] += amount;
+    document.getElementById(`t${teamIdx}amount`).textContent = teamScores[teamIdx].toLocaleString();
+}
+
+/* ════════════════════════════════════════════
+   BOARD RENDERING
+   ════════════════════════════════════════════ */
+
+function buildBoard(data, ddSlots) {
+    const board = document.getElementById('board');
+    board.innerHTML = '';
+
+    // Category headers
+    data.categories.forEach(cat => {
+        const div = document.createElement('div');
+        div.className = 'category';
+        div.textContent = cat;
+        board.appendChild(div);
+    });
+
+    // Clue cards (rows × cols)
+    const numRows = data.clues[0].length;
+    for (let row = 0; row < numRows; row++) {
+        for (let col = 0; col < data.categories.length; col++) {
+            const clue = data.clues[col][row];
+            const isDD = ddSlots.some(d => d[0] === col && d[1] === row);
+            const card = document.createElement('div');
+            card.className = 'clue-card' + (isDD ? ' daily-double-card' : '');
+            card.dataset.used = '0';
+            card.textContent = `$${clue.v.toLocaleString()}`;
+            card.onclick = () => handleCardClick(clue, card, isDD);
+            board.appendChild(card);
+        }
+    }
+    buildScoreBtns();
+}
+
+/* ════════════════════════════════════════════
+   CARD CLICK + MODAL
+   ════════════════════════════════════════════ */
+
+function handleCardClick(clue, card, isDD) {
+    if (card.dataset.used === '1') return;
+    card.dataset.used = '1';
+    card.classList.add('used');
+    card.textContent = '';
+
+    pendingCard = card;
+    pendingClue = clue;
+
+    if (isDD) {
+        playDailyDouble();
+        currentDDValue = clue.v;
+        document.getElementById('ddWager').value = '';
+        document.getElementById('ddOverlay').classList.add('active');
+    } else {
+        openModal(clue, clue.v, false);
+    }
+}
+
+function confirmDDWager() {
+    const wager = parseInt(document.getElementById('ddWager').value) || 0;
+    currentDDValue = wager;
+    document.getElementById('ddOverlay').classList.remove('active');
+    openModal(pendingClue, wager, true);
+}
+
+function openModal(clue, value, isDD) {
+    const modalBox = document.getElementById('modalBox');
+    if (isDD) modalBox.classList.add('daily-double-mode');
+    else modalBox.classList.remove('daily-double-mode');
+
+    document.getElementById('modalValue').textContent = `$${value.toLocaleString()}`;
+    document.getElementById('modalClue').textContent = clue.q;
+    document.getElementById('modalAnswer').textContent = clue.a;
+
+    const mnEl = document.getElementById('modalMnemonic');
+    if (clue.m) {
+        mnEl.textContent = '💡 ' + clue.m;
+        mnEl.style.display = 'inline-block';
+    } else {
+        mnEl.style.display = 'none';
+    }
+
+    document.getElementById('answerBlock').classList.remove('show');
+    document.getElementById('modalInstruction').textContent = 'Click anywhere outside to reveal the answer';
+    document.getElementById('modalBtns').style.display = 'none';
+
+    modalPhase = 'clue';
+    document.getElementById('clueModal').classList.add('active');
+
+    document.getElementById('clueModal').onclick = function(e) {
+        if (e.target === this) modalStep();
+    };
+}
+
+function modalStep() {
+    if (modalPhase === 'clue') {
+        playReveal();
+        document.getElementById('answerBlock').classList.add('show');
+        document.getElementById('modalInstruction').textContent = 'Click outside to close';
+        document.getElementById('modalBtns').style.display = 'flex';
+        modalPhase = 'answer';
+    } else {
+        closeModal();
+    }
+}
+
+function closeModal() {
+    document.getElementById('clueModal').classList.remove('active');
+    document.getElementById('modalBox').classList.remove('daily-double-mode');
+    modalPhase = 'clue';
+}
+
+/* ════════════════════════════════════════════
+   ROUND TRANSITIONS
+   ════════════════════════════════════════════ */
+
+function switchDouble() {
+    currentRound = 'double';
+    currentDDSlots = DD_DOUBLE;
+    document.getElementById('roundLabel').textContent = 'Double Jeopardy';
+    document.getElementById('toDoubleBtn').style.display = 'none';
+    document.getElementById('toFinalBtn').style.display = 'inline-block';
+    document.getElementById('board').style.display = 'grid';
+    document.getElementById('finalSection').classList.remove('active');
+    buildBoard(DOUBLE, DD_DOUBLE);
+}
+
+function switchFinal() {
+    document.getElementById('board').style.display = 'none';
+    document.getElementById('toDoubleBtn').style.display = 'none';
+    document.getElementById('toFinalBtn').style.display = 'none';
+    document.getElementById('roundLabel').textContent = 'Final Jeopardy';
+    document.getElementById('finalCatDisplay').textContent = FINAL.category;
+    document.getElementById('finalSection').classList.add('active');
+}
+
+function showFinalClue() {
+    const wager = parseInt(document.getElementById('finalWager').value) || 0;
+    openModal({ q: FINAL.clue, a: FINAL.answer, m: FINAL.mnemonic }, wager, false);
+}
+
+/* ════════════════════════════════════════════
+   RESET
+   ════════════════════════════════════════════ */
+
+function resetGame() {
+    currentRound = 'single';
+    currentDDSlots = DD_SINGLE;
+    teamScores = Array(numTeams).fill(0);
+    for (let i = 0; i < numTeams; i++) {
+        const el = document.getElementById(`t${i}amount`);
+        if (el) el.textContent = '0';
+    }
+    document.getElementById('roundLabel').textContent = 'Single Jeopardy';
+    document.getElementById('board').style.display = 'grid';
+    document.getElementById('toDoubleBtn').style.display = 'inline-block';
+    document.getElementById('toFinalBtn').style.display = 'none';
+    document.getElementById('finalSection').classList.remove('active');
+    document.getElementById('finalWager').value = '';
+    document.getElementById('ddOverlay').classList.remove('active');
+    closeModal();
+    buildBoard(SINGLE, DD_SINGLE);
+}
+
+function backToSetup() {
+    closeModal();
+    document.getElementById('ddOverlay').classList.remove('active');
+    document.getElementById('finalSection').classList.remove('active');
+    document.getElementById('board').style.display = 'grid';
+    document.getElementById('toDoubleBtn').style.display = 'inline-block';
+    document.getElementById('toFinalBtn').style.display = 'none';
+    document.getElementById('setupScreen').style.display = 'flex';
+}
+
+/* ════════════════════════════════════════════
+   INIT
+   ════════════════════════════════════════════ */
+setTeamCount(3); // default selection highlighted
+</script>
+</body>
+</html>
